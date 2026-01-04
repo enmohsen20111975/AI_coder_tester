@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  # Ollama AI Service
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_ORIGINS=*
+      - OLLAMA_HOST=0.0.0.0:11434
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - ai_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # SearXNG Search Service
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - BASE_URL=http://72.61.137.86:8080
+      - SEARXNG_BIND_ADDRESS=0.0.0.0:8080
+    volumes:
+      - searxng_data:/etc/searxng
+    networks:
+      - ai_network
+
+  # Flask AI Builder Application
+  flask-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flask-app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - VPS_IP=72.61.137.86
+      - OLLAMA_URL=http://ollama:11434/api/generate
+      - SEARXNG_URL=http://searxng:8080/search
+      - MODEL=qwen:1.8b
+      - FLASK_ENV=production
+      - SECRET_KEY=your-super-secret-key-change-this-in-production
+    volumes:
+      - ./app:/app
+      - ./logs:/var/log
+    networks:
+      - ai_network
+    depends_on:
+      ollama:
+        condition: service_healthy
+      searxng:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  ai_network:
+    driver: bridge
+
+volumes:
+  ollama_data:
+    driver: local
+  searxng_data:
+    driver: local

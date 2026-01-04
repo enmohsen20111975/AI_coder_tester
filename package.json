@@ -1,0 +1,43 @@
+{
+  "name": "ai-meta-builder",
+  "version": "2.0.0",
+  "description": "AI-powered meta-application builder v2.0 with enhanced features",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "webpack --watch & node server.js",
+    "build": "webpack --mode production",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "jszip": "^3.10.1",
+    "cors": "^2.8.5",
+    "express-rate-limit": "^7.1.5"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.23.0",
+    "@babel/preset-env": "^7.23.0",
+    "@babel/preset-react": "^7.22.0",
+    "babel-loader": "^9.1.3",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.4"
+  },
+  "keywords": [
+    "ai",
+    "builder",
+    "react",
+    "automation",
+    "code-generation",
+    "meta-application",
+    "v2"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  }
+}

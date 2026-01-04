@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VPS AI Connection Test</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+        sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      text-align: center;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .test-section {
+      margin-bottom: 30px;
+      padding: 20px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      background: #f8f9fa;
+    }
+
+    .test-section h2 {
+      color: #667eea;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+
+    .test-button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      margin-bottom: 15px;
+    }
+
+    .test-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .test-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .result {
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .result.success {
+      background: #d4edda;
+      border: 2px solid #c3e6cb;
+      color: #155724;
+    }
+
+    .result.error {
+      background: #f8d7da;
+      border: 2px solid #f5c6cb;
+      color: #721c24;
+    }
+
+    .result.info {
+      background: #d1ecf1;
+      border: 2px solid #bee5eb;
+      color: #0c5460;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .troubleshooting {
+      background: #fff3cd;
+      border: 2px solid #ffeaa7;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .troubleshooting h3 {
+      color: #856404;
+      margin-bottom: 15px;
+    }
+
+    .troubleshooting ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .troubleshooting li {
+      padding: 8px 0;
+      padding-left: 25px;
+      position: relative;
+    }
+
+    .troubleshooting li:before {
+      content: "•";
+      position: absolute;
+      left: 10px;
+      color: #856404;
+      font-weight: bold;
+    }
+
+    .code-block {
+      background: #282c34;
+      color: #abb2bf;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-right: 10px;
+    }
+
+    .status-badge.success {
+      background: #28a745;
+      color: white;
+    }
+
+    .status-badge.error {
+      background: #dc3545;
+      color: white;
+    }
+
+    .status-badge.pending {
+      background: #ffc107;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 VPS AI Connection Test</h1>
+    <p class="subtitle">Test connectivity to Ollama AI on 72.61.137.86:11434</p>
+
+    <div class="test-section">
+      <h2>📡 Connection Test</h2>
+      <button id="testButton" class="test-button" onclick="runAllTests()">
+        🚀 Run All Tests
+      </button>
+      <div id="result"></div>
+    </div>
+
+    <div id="troubleshooting" class="troubleshooting" style="display: none;">
+      <h3>🔧 Troubleshooting Steps</h3>
+      <ul>
+        <li>Check if VPS is running: SSH to VPS and run <code>docker ps</code></li>
+        <li>Check if port 11434 is open: <code>sudo ufw allow 11434/tcp</code></li>
+        <li>Check if Ollama is running: <code>docker ps | grep ollama</code></li>
+        <li>Check CORS configuration: Ensure <code>OLLAMA_ORIGINS='*'</code></li>
+        <li>Check firewall: <code>sudo ufw status</code></li>
+        <li>Check Hostinger firewall in hPanel</li>
+      </ul>
+      <h4 style="margin-top: 15px; color: #856404;">To fix CORS, run on VPS:</h4>
+      <div class="code-block">
+docker stop ollama
+docker rm ollama
+docker run -d --name ollama \
+  -p 11434:11434 \
+  -e OLLAMA_ORIGINS="*" \
+  ollama/ollama
+docker exec ollama ollama pull qwen:1.8b
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VPS_IP = "72.61.137.86";
+    const VPS_PORT = "11434";
+
+    async function runAllTests() {
+      const button = document.getElementById('testButton');
+      const resultDiv = document.getElementById('result');
+      const troubleshootingDiv = document.getElementById('troubleshooting');
+
+      button.disabled = true;
+      button.innerHTML = '<span class="loading"></span> Testing...';
+      resultDiv.innerHTML = '';
+      troubleshootingDiv.style.display = 'none';
+
+      let allPassed = true;
+      let output = '';
+
+      // Test 1: GET /api/tags
+      output += '<div class="result info"><strong>📡 Test 1: Checking available models...</strong></div>';
+      resultDiv.innerHTML = output;
+
+      try {
+        const response = await fetch(`http://${VPS_IP}:${VPS_PORT}/api/tags`, {
+          method: 'GET'
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const models = data.models.map(m => m.name).join(', ');
+        output += `<div class="result success"><strong>✅ Test 1 Passed!</strong><br>Available models: ${models}</div>`;
+        resultDiv.innerHTML = output;
+      } catch (error) {
+        output += `<div class="result error"><strong>❌ Test 1 Failed!</strong><br>Error: ${error.message}</div>`;
+        resultDiv.innerHTML = output;
+        allPassed = false;
+      }
+
+      // Test 2: POST /api/generate
+      output += '<div class="result info"><strong>🤖 Test 2: Generating AI response...</strong></div>';
+      resultDiv.innerHTML = output;
+
+      try {
+        const response = await fetch(`http://${VPS_IP}:${VPS_PORT}/api/generate`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: "qwen:1.8b",
+            prompt: "Say Hello World in Arabic",
+            stream: false
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        output += `<div class="result success"><strong>✅ Test 2 Passed!</strong><br>AI Response: ${data.response}</div>`;
+        resultDiv.innerHTML = output;
+      } catch (error) {
+        output += `<div class="result error"><strong>❌ Test 2 Failed!</strong><br>Error: ${error.message}</div>`;
+        resultDiv.innerHTML = output;
+        allPassed = false;
+      }
+
+      // Test 3: Response time
+      output += '<div class="result info"><strong>⏱️ Test 3: Measuring response time...</strong></div>';
+      resultDiv.innerHTML = output;
+
+      try {
+        const startTime = Date.now();
+        const response = await fetch(`http://${VPS_IP}:${VPS_PORT}/api/tags`);
+        const endTime = Date.now();
+        const responseTime = endTime - startTime;
+
+        output += `<div class="result success"><strong>✅ Test 3 Passed!</strong><br>Response time: ${responseTime}ms</div>`;
+        resultDiv.innerHTML = output;
+      } catch (error) {
+        output += `<div class="result error"><strong>❌ Test 3 Failed!</strong><br>Error: ${error.message}</div>`;
+        resultDiv.innerHTML = output;
+        allPassed = false;
+      }
+
+      // Final result
+      if (allPassed) {
+        output += '<div class="result success"><strong>🎉 All Tests Passed!</strong><br>VPS AI is fully operational.</div>';
+      } else {
+        output += '<div class="result error"><strong>❌ Some Tests Failed!</strong><br>Please check the troubleshooting steps below.</div>';
+        troubleshootingDiv.style.display = 'block';
+      }
+
+      resultDiv.innerHTML = output;
+      button.disabled = false;
+      button.innerHTML = '🚀 Run All Tests';
+    }
+  </script>
+</body>
+</html>
